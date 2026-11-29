@@ -1,0 +1,10 @@
+{
+  "name": "pomipaw-focus-teahouse",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.cjs",
+    "dev": "node server.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}

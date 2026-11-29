@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#faf7ed" />
+    <meta
+      name="description"
+      content="Brew a cup of tea with Pomi, your red panda focus companion."
+    />
+    <title>Pomipaw · Focus teahouse</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="icon" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to tea room</a>
+    <header>
+      <div class="head-inner">
+        <button class="brand" data-action="room" aria-label="Pomipaw home">
+          <img src="assets/pomi.webp" alt="" /><span
+            >Pomipaw<small>FOCUS TEAHOUSE</small></span
+          >
+        </button>
+        <nav aria-label="Main navigation">
+          <button data-action="room"><i data-icon="house"></i>Tea room</button
+          ><button data-action="shelf"><i data-icon="cup"></i>Tea shelf</button
+          ><button data-action="journal">
+            <i data-icon="book"></i>Journal
+          </button>
+        </nav>
+        <button class="sound" data-action="sound" aria-label="Sound settings">
+          <i data-icon="music"></i><span>Sound</span><i data-icon="chevron"></i>
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="roomPage">
+        <div class="title-row">
+          <div>
+            <h1>
+              Pomi’s tea room<span class="flourish" aria-hidden="true">✧</span>
+            </h1>
+            <p>A quiet place to focus, one cup at a time.</p>
+          </div>
+          <button
+            class="balance"
+            data-action="decorate"
+            title="Tea leaves and room decorations"
+          >
+            <i data-icon="leaf"></i><b class="leafCount">0</b> tea leaves
+          </button>
+        </div>
+        <div class="workspace">
+          <article class="room-card">
+            <div class="scene" id="scene">
+              <img
+                class="backdrop"
+                src="assets/studio.webp"
+                alt="Sunlit woodland tea studio with a writing desk and shelves of teapots"
+              />
+              <div class="scene-light"></div>
+              <div class="motes" aria-hidden="true">
+                <b></b><b></b><b></b><b></b>
+              </div>
+              <button class="light-picker" data-action="decorate">
+                <i data-icon="sun"></i><span id="lightName">Sunbeam studio</span
+                ><i data-icon="chevron"></i>
+              </button>
+              <button
+                class="enlarge"
+                data-action="expand"
+                aria-label="Expand tea room"
+              >
+                <i data-icon="expand"></i>
+              </button>
+              <div id="decoration" aria-hidden="true"></div>
+              <button
+                class="mascot"
+                data-action="pet"
+                aria-label="Say hello to Pomi"
+              >
+                <img
+                  id="mascotArt"
+                  src="assets/pomi.webp"
+                  alt="Pomi, a baby red panda in a gingham scarf"
+                /><img id="pourArt" src="assets/pour.webp" alt="" /><span
+                  class="reaction"
+                  aria-hidden="true"
+                  >♥</span
+                >
+              </button>
+            </div>
+            <div class="scene-caption">
+              <span class="paw"><i data-icon="paw"></i></span>
+              <div>
+                <strong id="pomiStatus">Pomi is here</strong>
+                <p id="speech" aria-live="polite">
+                  “I put the kettle on. Ready when you are!”
+                </p>
+              </div>
+            </div>
+          </article>
+          <article class="timer-card">
+            <div class="awning"></div>
+            <div class="timer-content">
+              <div class="timer-head">
+                <span class="micro"><i data-icon="timer"></i>SESSION TIMER</span
+                ><button
+                  class="icon-btn"
+                  data-action="settings"
+                  aria-label="Timer settings"
+                >
+                  <i data-icon="sliders"></i>
+                </button>
+              </div>
+              <div class="segmented" id="modes">
+                <button data-mode="focus">Focus</button
+                ><button data-mode="break">Break</button>
+              </div>
+              <div class="clock" id="clock" role="timer">25:00</div>
+              <p class="timer-state" id="timerState">Ready to focus</p>
+              <div class="presets" id="presets"></div>
+              <div class="recipe">
+                <span class="micro">ON THE MENU</span
+                ><button class="blend-select" data-action="blend">
+                  <img
+                    id="blendThumb"
+                    src="assets/chamomile.webp"
+                    alt=""
+                  /><span
+                    ><strong id="blendName">Honey chamomile</strong
+                    ><small id="blendNote">A soft, floral brew</small></span
+                  ><i data-icon="chevron"></i>
+                </button>
+              </div>
+              <button class="primary" id="start" data-action="start">
+                <i data-icon="play"></i><span>Start focus</span></button
+              ><button id="end" class="end" data-action="end" hidden>
+                End session
+              </button>
+            </div>
+          </article>
+        </div>
+        <div class="lower-grid">
+          <section class="shelf-preview">
+            <div class="section-title">
+              <h2><i data-icon="cup"></i>Your tea shelf</h2>
+              <button class="text-button" data-action="shelf">
+                View shelf <i data-icon="arrow"></i>
+              </button>
+            </div>
+            <div id="previewTeas" class="preview-teas"></div>
+          </section>
+          <section class="today-card">
+            <div class="section-title">
+              <h2><i data-icon="book"></i>Today’s journal</h2>
+              <button
+                class="icon-btn"
+                data-action="journal"
+                aria-label="Open journal"
+              >
+                <i data-icon="arrow"></i>
+              </button>
+            </div>
+            <div class="metrics">
+              <span><b id="todayMinutes">0</b> min focused</span
+              ><span><b id="todayBrews">0</b> cups brewed</span>
+            </div>
+            <div id="dayMessage" class="day-note"></div>
+          </section>
+        </div>
+      </section>
+      <section id="shelfPage" hidden></section>
+      <section id="journalPage" hidden></section>
+    </main>
+    <dialog id="sheet"><div id="sheetContent"></div></dialog>
+    <div id="toast" role="status"></div>
+    <script src="icons.js"></script>
+    <script src="state.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

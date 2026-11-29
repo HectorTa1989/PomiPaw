@@ -1,0 +1,4 @@
+storeFile=../private/pomipaw-upload.jks
+storePassword=
+keyAlias=pomipaw
+keyPassword=

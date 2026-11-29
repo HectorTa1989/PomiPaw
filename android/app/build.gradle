@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10'
+}
+
+def setting = { key -> providers.gradleProperty(key).orElse(providers.environmentVariable(key)).orNull ?: '' }
+def signingFile = rootProject.file('signing.properties')
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'app.pomipaw.teahouse'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.pomipaw.teahouse'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'QONVERSION_KEY', groovy.json.JsonOutput.toJson(setting('POMIPAW_QONVERSION_KEY'))
+        buildConfigField 'String', 'PRIVACY_URL', groovy.json.JsonOutput.toJson(setting('POMIPAW_PRIVACY_URL'))
+    }
+
+    if (signingFile.exists()) {
+        signingConfigs.create('upload') {
+            storeFile rootProject.file(signing.getProperty('storeFile'))
+            storePassword signing.getProperty('storePassword')
+            keyAlias signing.getProperty('keyAlias')
+            keyPassword signing.getProperty('keyPassword')
+        }
+    }
+
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            signingConfig = signingConfigs.findByName('upload')
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.08.01')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'io.qonversion.android.sdk:sdk:9.8.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.register('verifyStoreConfig') {
+    group = 'verification'
+    description = 'Validates the configuration needed for a store-signed build.'
+    doLast {
+        if (!setting('POMIPAW_QONVERSION_KEY').trim()) throw new GradleException('Set POMIPAW_QONVERSION_KEY.')
+        if (!setting('POMIPAW_PRIVACY_URL').startsWith('https://')) throw new GradleException('Set the public HTTPS POMIPAW_PRIVACY_URL.')
+        if (!signingFile.exists() || ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].any { !signing.getProperty(it) }) {
+            throw new GradleException('Set upload signing in signing.properties.')
+        }
+        if (!rootProject.file(signing.getProperty('storeFile')).isFile()) throw new GradleException('Upload keystore not found.')
+    }
+}

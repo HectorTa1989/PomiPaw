@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Pomipaw</string>
+    <color name="icon_background">#F6E9D0</color>
+    <style name="Theme.Pomipaw" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF6EC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

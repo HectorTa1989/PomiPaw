@@ -70,7 +70,7 @@ jobs:
           xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force artifacts/pomipaw-simulator-demo.mp4 &
           recorder_pid=$!
           trap 'kill "$recorder_pid" 2>/dev/null || true' EXIT
-          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -resultBundlePath artifacts/PomipawUITests.xcresult -derivedDataPath "$DERIVED_DATA" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL" -only-testing:PomipawUITests/PomipawUITests/testCaptureInteractiveDemo
+          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -resultBundlePath artifacts/PomipawUITests.xcresult -derivedDataPath "$DERIVED_DATA" SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG POMIPAW_CI" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL" -only-testing:PomipawUITests/PomipawUITests/testCaptureInteractiveDemo
           kill "$recorder_pid" 2>/dev/null || true
           wait "$recorder_pid" 2>/dev/null || true
           xcrun xcresulttool export attachments --path artifacts/PomipawUITests.xcresult --output-path artifacts/screenshots || true

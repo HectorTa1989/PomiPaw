@@ -1,4 +1,21 @@
 import SwiftUI
+
+#if POMIPAW_CI
+@MainActor
+final class PlusStore: ObservableObject {
+    static let entitlement = "pomipaw_plus"
+    static let productID = "pomipaw_plus_lifetime"
+    @Published private(set) var unlocked = false
+    @Published private(set) var price: String? = "$4.99"
+    @Published private(set) var busy = false
+    @Published var message: String?
+
+    func refresh() {}
+    func load() { price = "$4.99" }
+    func buy() { unlocked = true }
+    func restore() { message = "No Pomipaw Plus purchase found." }
+}
+#else
 import Qonversion
 
 @MainActor
@@ -100,4 +117,5 @@ final class PlusStore: NSObject, ObservableObject, Qonversion.DeferredPurchasesL
         }
     }
 }
+#endif
 

@@ -34,7 +34,7 @@ env:
 jobs:
   simulator-demo:
     name: Simulator screenshots and demo video
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       POMIPAW_QONVERSION_KEY: ${{ vars.POMIPAW_QONVERSION_KEY }}
@@ -108,7 +108,7 @@ jobs:
     name: Signed archive and TestFlight upload
     if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
     needs: simulator-demo
-    runs-on: macos-15
+    runs-on: macos-15-intel
     environment: app-store-production
     timeout-minutes: 35
     env:

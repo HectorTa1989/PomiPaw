@@ -1,0 +1,166 @@
+name: iOS evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-evidence.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-evidence.yml'
+  workflow_dispatch:
+    inputs:
+      run_physical_iphone:
+        description: 'Run the scripted XCTest on the tethered self-hosted iPhone'
+        required: true
+        default: false
+        type: boolean
+      upload_testflight:
+        description: 'Archive and upload an approved signed build to TestFlight'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  SCHEME: Pomipaw
+  PROJECT: ios/Pomipaw.xcodeproj
+  DERIVED_DATA: ${{ github.workspace }}/.derived-data
+
+jobs:
+  simulator-demo:
+    name: Simulator screenshots and demo video
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      POMIPAW_QONVERSION_KEY: ${{ vars.POMIPAW_QONVERSION_KEY }}
+      POMIPAW_PRIVACY_URL: ${{ vars.POMIPAW_PRIVACY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select an iPhone simulator
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; candidates=[x for xs in d.values() for x in xs if x.get("isAvailable") and "iPhone" in x["name"]]; print(candidates[-1]["udid"])')"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Run scripted interaction and record it
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/screenshots
+          xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force artifacts/pomipaw-simulator-demo.mp4 &
+          recorder_pid=$!
+          trap 'kill "$recorder_pid" 2>/dev/null || true' EXIT
+          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" -resultBundlePath artifacts/PomipawUITests.xcresult -derivedDataPath "$DERIVED_DATA" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL" -only-testing:PomipawUITests/PomipawUITests/testCaptureInteractiveDemo
+          kill "$recorder_pid" 2>/dev/null || true
+          wait "$recorder_pid" 2>/dev/null || true
+          xcrun xcresulttool export attachments --path artifacts/PomipawUITests.xcresult --output-path artifacts/screenshots || true
+      - name: Upload review evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-evidence
+          path: artifacts
+          if-no-files-found: error
+          retention-days: 30
+
+  physical-iphone:
+    name: Physical iPhone scripted acceptance
+    if: github.event_name == 'workflow_dispatch' && inputs.run_physical_iphone
+    runs-on: [self-hosted, macOS, ios-device]
+    timeout-minutes: 35
+    env:
+      IOS_DEMO_DEVICE_UDID: ${{ secrets.IOS_DEMO_DEVICE_UDID }}
+      POMIPAW_QONVERSION_KEY: ${{ vars.POMIPAW_QONVERSION_KEY }}
+      POMIPAW_PRIVACY_URL: ${{ vars.POMIPAW_PRIVACY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm trusted iPhone is attached
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$IOS_DEMO_DEVICE_UDID"
+          xcrun xctrace list devices | grep -F "$IOS_DEMO_DEVICE_UDID"
+      - name: Run scripted touch acceptance and attach screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS,id=$IOS_DEMO_DEVICE_UDID" -resultBundlePath artifacts/PomipawPhysicalUITests.xcresult -derivedDataPath "$DERIVED_DATA" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL" -only-testing:PomipawUITests/PomipawUITests/testCaptureInteractiveDemo
+          xcrun xcresulttool export attachments --path artifacts/PomipawPhysicalUITests.xcresult --output-path artifacts/screenshots || true
+      - name: Upload physical-device evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-physical-iphone-evidence
+          path: artifacts
+          if-no-files-found: error
+          retention-days: 30
+
+  testflight:
+    name: Signed archive and TestFlight upload
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
+    needs: simulator-demo
+    runs-on: macos-15
+    environment: app-store-production
+    timeout-minutes: 35
+    env:
+      IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+      IOS_PROFILE_NAME: ${{ vars.IOS_PROFILE_NAME }}
+      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      POMIPAW_QONVERSION_KEY: ${{ vars.POMIPAW_QONVERSION_KEY }}
+      POMIPAW_PRIVACY_URL: ${{ vars.POMIPAW_PRIVACY_URL }}
+      IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install signing assets and App Store Connect key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for value in IOS_BUNDLE_ID IOS_PROFILE_NAME IOS_TEAM_ID POMIPAW_QONVERSION_KEY POMIPAW_PRIVACY_URL IOS_CERTIFICATE_P12_BASE64 IOS_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 ASC_KEY_P8_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do test -n "${!value}" || { echo "Missing $value" >&2; exit 1; }; done
+          keychain="$RUNNER_TEMP/pomipaw-signing.keychain-db"
+          security create-keychain -p "$IOS_CERTIFICATE_PASSWORD" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$IOS_CERTIFICATE_PASSWORD" "$keychain"
+          echo "$IOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          security import "$RUNNER_TEMP/distribution.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$IOS_CERTIFICATE_PASSWORD" "$keychain"
+          security list-keychain -d user -s "$keychain" login.keychain-db
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/private_keys"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/Pomipaw.mobileprovision"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+      - name: Archive and export IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -destination 'generic/platform=iOS' CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' DEVELOPMENT_TEAM="$IOS_TEAM_ID" PROVISIONING_PROFILE_SPECIFIER="$IOS_PROFILE_NAME" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $IOS_TEAM_ID" ios/ci/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" ios/ci/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$IOS_BUNDLE_ID string $IOS_PROFILE_NAME" ios/ci/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -exportOptionsPlist ios/ci/ExportOptions.plist -exportPath artifacts/export
+      - name: Upload to TestFlight
+        shell: bash
+        run: |
+          set -euo pipefail
+          ipa="$(find artifacts/export -name '*.ipa' -print -quit)"
+          test -n "$ipa"
+          xcrun iTMSTransporter -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
+      - name: Upload signed release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-testflight-ipa
+          path: artifacts/export/*.ipa
+          if-no-files-found: error
+          retention-days: 7

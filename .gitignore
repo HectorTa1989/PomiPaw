@@ -11,3 +11,5 @@
 *.p8
 *.p12
 *.mobileprovision
+/ios/secrets/*
+!/ios/secrets/*.md

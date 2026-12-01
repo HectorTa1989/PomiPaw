@@ -26,6 +26,8 @@ See [the native release guide](release/README.md) for signing, store product set
 
 The original room, mascot poses, and six teacups were made with built-in ImageGen. The supplied screenshots and clip informed the pacing of the idle, work, rest, and reward states.
 
+For the native iOS delivery workflow, screenshot/video evidence, physical-device acceptance, TestFlight setup, and App Review handoff, see [the iOS GitHub Actions runbook](release/ios-github-actions.md).
+
 <details>
 <summary>ImageGen art direction and project assets</summary>
 

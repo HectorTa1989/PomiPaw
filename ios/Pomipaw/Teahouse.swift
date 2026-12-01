@@ -29,6 +29,7 @@ struct Teahouse: View {
                             Button("Plus", systemImage: "sparkles") { showPlus = true }
                                 .labelStyle(.iconOnly)
                                 .accessibilityLabel("Pomipaw Plus")
+                                .accessibilityIdentifier("open-plus")
                         }
                     }
             }
@@ -94,6 +95,7 @@ private struct TeaRoom: View {
                 timerCard
                 Button { settings = true } label: { Label("Room & timer settings", systemImage: "slider.horizontal.3") }
                     .frame(minHeight: 44)
+                    .accessibilityIdentifier("room-settings")
             }
             .frame(maxWidth: 620)
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -154,6 +156,7 @@ private struct TeaRoom: View {
                 Label(actionTitle, systemImage: studio.data.run?.began != nil ? "pause.fill" : "play.fill")
                     .frame(maxWidth: .infinity, minHeight: 30)
             }.buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("timer-action")
             if let run = studio.data.run {
                 Button(run.target == nil ? "Finish focus" : "End session") {
                     if run.mode == .rest || (run.target == nil && run.duration(at: Date()) >= 60) { studio.end() }

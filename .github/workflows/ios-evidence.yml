@@ -26,6 +26,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-evidence-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   SCHEME: Pomipaw
   PROJECT: ios/Pomipaw.xcodeproj

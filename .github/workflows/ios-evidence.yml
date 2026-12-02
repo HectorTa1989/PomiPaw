@@ -82,7 +82,11 @@ jobs:
           stop_recorder
           # Fail evidence generation rather than publishing a corrupt demo file.
           test -s artifacts/pomipaw-simulator-demo.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 artifacts/pomipaw-simulator-demo.mp4
+          # macOS hosted runners do not guarantee ffprobe/ffmpeg availability.
+          # simctl writes a finalized H.264/MP4 after SIGINT; verify a non-empty
+          # container without introducing an extra Homebrew dependency.
+          file artifacts/pomipaw-simulator-demo.mp4
+          test "$(stat -f%z artifacts/pomipaw-simulator-demo.mp4)" -gt 10000
           xcrun xcresulttool export attachments --path artifacts/PomipawUITests.xcresult --output-path artifacts/screenshots || true
       - name: Upload review evidence
         uses: actions/upload-artifact@v4

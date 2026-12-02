@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "D2102D8E-B72B-4B98-8D12-D3DAF787D413.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "06-plus_0_13396725-2C8A-4411-9066-99C18677BB35.png",
+        "timestamp" : 1796226451.344
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "8CB5B928-96E4-44F9-989A-BAE9C12939AB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "05-journal_0_23D95CB7-E4CB-49C1-96F6-239C1403B1D5.png",
+        "timestamp" : 1796226446.507
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "D857FBA0-B9D8-4B2D-A1D0-0D5884F2AC7A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "04-tea-shelf_0_F2AB42A9-CF8E-460A-A8B8-AD1910893A25.png",
+        "timestamp" : 1796226443.547
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "B58CFE3C-A32C-4781-BC36-F15B4030F2F0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "03-settings_0_9B002AA6-A6A9-4F50-8934-4F70A7B1474B.png",
+        "timestamp" : 1796226436.935
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "B793C9CF-4302-4124-9B11-18A95E097AFC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "02-focus-running_0_6CBC7A7D-DD04-49BD-B01D-CAFCC2960E80.png",
+        "timestamp" : 1796226411.576
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "B0784041-4057-4B9E-85B9-5C63C5C0D0B2",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "exportedFileName" : "BF361018-CA94-43E2-885B-CD47180913FD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "01-tea-room_0_2F49C487-5BED-4566-81D8-4FE2EBA8AA4B.png",
+        "timestamp" : 1796226380.781
+      }
+    ],
+    "testIdentifier" : "PomipawUITests/testCaptureInteractiveDemo()",
+    "testIdentifierURL" : "test://com.apple.xcode/Pomipaw/PomipawUITests/PomipawUITests/testCaptureInteractiveDemo"
+  }
+]

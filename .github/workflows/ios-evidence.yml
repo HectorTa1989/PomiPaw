@@ -164,15 +164,18 @@ jobs:
           security list-keychain -d user -s "$keychain" login.keychain-db
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/private_keys"
           echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/Pomipaw.mobileprovision"
+          profile_uuid="$(security cms -D -i "$HOME/Library/MobileDevice/Provisioning Profiles/Pomipaw.mobileprovision" | plutil -extract UUID raw -o - -)"
+          test -n "$profile_uuid"
+          echo "IOS_PROFILE_UUID=$profile_uuid" >> "$GITHUB_ENV"
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
       - name: Archive and export IPA
         shell: bash
         run: |
           set -euo pipefail
-          xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -destination 'generic/platform=iOS' CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' DEVELOPMENT_TEAM="$IOS_TEAM_ID" PROVISIONING_PROFILE_SPECIFIER="$IOS_PROFILE_NAME" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL"
+          xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -destination 'generic/platform=iOS' CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY='Apple Distribution' DEVELOPMENT_TEAM="$IOS_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL"
           /usr/libexec/PlistBuddy -c "Add :teamID string $IOS_TEAM_ID" ios/ci/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" ios/ci/ExportOptions.plist
-          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$IOS_BUNDLE_ID string $IOS_PROFILE_NAME" ios/ci/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$IOS_BUNDLE_ID string $IOS_PROFILE_UUID" ios/ci/ExportOptions.plist
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -exportOptionsPlist ios/ci/ExportOptions.plist -exportPath artifacts/export
       - name: Upload to TestFlight
         shell: bash

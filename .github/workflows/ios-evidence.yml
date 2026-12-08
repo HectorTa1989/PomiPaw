@@ -172,7 +172,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -destination 'generic/platform=iOS' CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY='Apple Distribution' DEVELOPMENT_TEAM="$IOS_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL"
+          xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release -archivePath "$RUNNER_TEMP/Pomipaw.xcarchive" -destination 'generic/platform=iOS' DEVELOPMENT_TEAM="$IOS_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" POMIPAW_PROFILE_UUID="$IOS_PROFILE_UUID" POMIPAW_QONVERSION_KEY="$POMIPAW_QONVERSION_KEY" POMIPAW_PRIVACY_URL="$POMIPAW_PRIVACY_URL"
           /usr/libexec/PlistBuddy -c "Add :teamID string $IOS_TEAM_ID" ios/ci/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" ios/ci/ExportOptions.plist
           /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$IOS_BUNDLE_ID string $IOS_PROFILE_UUID" ios/ci/ExportOptions.plist

@@ -183,7 +183,10 @@ jobs:
           set -euo pipefail
           ipa="$(find artifacts/export -name '*.ipa' -print -quit)"
           test -n "$ipa"
-          xcrun iTMSTransporter -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
+          # iTMSTransporter can fail on hosted macOS runners with OSStatus -10814
+          # when its GUI/bootstrap process cannot be launched. altool is Apple's
+          # headless upload client and accepts the same App Store Connect API key.
+          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
       - name: Upload signed release artifact
         uses: actions/upload-artifact@v4
         with:

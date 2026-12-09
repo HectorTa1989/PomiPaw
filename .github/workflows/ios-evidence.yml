@@ -132,7 +132,7 @@ jobs:
     name: Signed archive and TestFlight upload
     if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
     needs: simulator-demo
-    runs-on: macos-15-intel
+    runs-on: macos-26
     environment: app-store-production
     timeout-minutes: 35
     env:

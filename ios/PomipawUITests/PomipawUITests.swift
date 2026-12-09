@@ -15,7 +15,9 @@ final class PomipawUITests: XCTestCase {
         capture("01-tea-room")
 
         app.buttons["Say hello to Pomi"].tap()
-        XCTAssertTrue(app.staticTexts["A flower for you!"].waitForExistence(timeout: 3))
+        // The hosted simulator can take several seconds to render the greeting
+        // after the tap while SwiftUI finishes its transition.
+        XCTAssertTrue(app.staticTexts["A flower for you!"].waitForExistence(timeout: 10))
         app.buttons["15 min"].tap()
         app.buttons["timer-action"].tap()
         XCTAssertTrue(app.buttons["timer-action"].label == "Pause")

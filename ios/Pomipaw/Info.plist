@@ -6,6 +6,8 @@
 	<string>$(POMIPAW_PRIVACY_URL)</string>
 	<key>QonversionProjectKey</key>
 	<string>$(POMIPAW_QONVERSION_KEY)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

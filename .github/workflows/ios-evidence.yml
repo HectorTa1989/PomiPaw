@@ -92,7 +92,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-simulator-evidence
-          path: artifacts
+          # Keep the review deliverables small and portable. The xcresult bundle
+          # is useful for CI diagnostics but is not needed by App Review and can
+          # make artifact upload exceed hosted-runner limits.
+          path: |
+            artifacts/pomipaw-simulator-demo.mp4
+            artifacts/screenshots
           if-no-files-found: error
           retention-days: 30
 
